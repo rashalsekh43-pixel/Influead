@@ -17,3 +17,6 @@ export const packages = [
     "Multi-platform campaigns|Custom creator sourcing|Long-term partnerships|Advanced reporting|Dedicated campaign coordination",
   ],
 ];
+export const wordmark = false;
+export const founderPhoto = ""; // Local path under /assets/
+export const verifiedLinkedIn = ""; // Set only after verifying the founder's public URL

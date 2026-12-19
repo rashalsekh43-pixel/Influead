@@ -1,7 +1,7 @@
 # Security
 
-Report problems privately to influead@outlook.com. Use your own data only. Never include credentials or personal records in public issues.
+Report concerns privately to influead@outlook.com. Include the affected URL and steps using your own data. Never publish credentials, exports or personal records in issues or pull requests.
 
-Limit D1 and Pages access to authorised staff. Rotate Turnstile credentials in Cloudflare if exposed. Review stored data regularly and remove obsolete records. Do not execute submitted text or blindly follow submitted links. Check creator consent before approval and promptly unlist withdrawn profiles.
+Only the owner should have the staff password. Use the generated random credential described in README. Rotate ADMIN_HASH and redeploy if compromised. Delete affected sessions in D1. Review access to Cloudflare and GitHub, enable MFA on those accounts and keep production secrets out of previews. Never trust links submitted in enquiries.
 
-Form handlers validate fields, origin and Turnstile responses and use bound SQL parameters. Production refuses writes if DB or verification is unavailable. Review policy copy and retention practices before expanding collection.
+Keep creator consent separate from approval. Review public fields before listing, action withdrawals promptly and delete obsolete records and exports. Review retention and privacy practices for applicable obligations. No certification or legal compliance guarantee is implied.

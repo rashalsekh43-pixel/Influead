@@ -64,8 +64,14 @@ async function load(offset = 0) {
   try {
     const r = await fetch("/api/directory?" + params);
     if (!r.ok) throw Error();
-    const { items, more } = await r.json();
+    const { items, more, visible } = await r.json();
     if (current !== version) return;
+    document.querySelector("#shortlist").hidden = !!visible;
+    document.querySelector("#catalogue").hidden = !visible;
+    if (!visible) {
+      results.replaceChildren();
+      return;
+    }
     if (!items.length && !offset) {
       const filtered = filters.some(
         ([key]) => key !== "sort" && params.get(key),

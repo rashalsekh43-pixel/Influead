@@ -1,32 +1,66 @@
 # INFLUEAD
 
-Static HTML, CSS, ES modules and Cloudflare Pages Functions for https://influead.pages.dev/. Pages publishes the repository root from main with an empty build command. Every push to main can go live. Do not store secrets, exports, private files or application data in this public repository.
+HTML, CSS, ES modules and Cloudflare Pages Functions. The existing GitHub integration for rashalsekh43-pixel/Influead serves the repository root with no build command. No production npm install or Wrangler configuration is required. Only /api/* invokes Functions. The root is public, including documentation. Never put private exports, keys or unapproved media here.
 
-## Editing
+## Release after approval only
 
-- Edit page content in the corresponding HTML, shared navigation and footer in script.js, services, concepts and FAQ in home.js and design tokens in style.css.
-- In config.js set quoteOnly to true to replace all package prices with Request a quote. The WhatsApp link stays hidden until whatsapp contains the business number in international digits without punctuation. No checkout or payment collection.
-- schema.js defines form steps, enumerations and validation shared by the browser and server. Editing fields may require corresponding changes to the SQL view and privacy notice.
-- The original wordmark and cloud background are retained. The generated editorial illustrations represent fictional scenarios. Inter and IBM Plex Mono are bundled with their licences.
+1. Review the pull request. Cloudflare can build the feature branch as a preview. It must have neither production credentials nor production D1. Production runs at https://influead.pages.dev/ from main. Keep the root, build settings and existing variables unchanged.
+2. In Cloudflare Dashboard → Workers & Pages → influead → Settings, verify production D1 binding **DB** points to **influead**, ID **0e94c98e-9348-41c1-8ff4-f0875d8dbe91**. Check the existing encrypted TURNSTILE_SECRET and public TURNSTILE_SITEKEY. The widget must allow influead.pages.dev. One widget covers brand, creator, contact and consultation actions. The server compares both hostname and action. Do not use production keys in a preview.
+3. After release approval, check D1 Time Travel availability and run the following in the existing database's D1 Studio console. Record only the grouped counts privately. Confirm submissions and directory exist. Copy and run the SQL from [002](migrations/002.sql) in order. If the console accepts one statement at a time, run each through its semicolon. Run the checks again. Counts of existing rows should be unchanged except for genuine incoming traffic. Do not run 001 on production. It is the baseline for an empty local database.
+
+~~~sql
+SELECT name FROM sqlite_master WHERE type IN ('table','view');
+SELECT kind, COUNT(*) FROM submissions GROUP BY kind;
+SELECT COUNT(*) FROM directory;
+~~~
+
+After 002 check the gate and empty consultation inbox.
+
+~~~sql
+SELECT mode, visible FROM directory_gate;
+SELECT COUNT(*) FROM consultations;
+~~~
+
+4. Set up the single staff account. Run this Node command in a private terminal on a trusted computer. Save the generated password in a password manager. In Pages → influead → Settings → Variables and Secrets → Production add **ADMIN_HASH** as an encrypted secret containing only the salt and hash printed after ADMIN_HASH. Never put the password, hash or terminal output in GitHub, chat or frontend configuration.
+
+~~~sh
+node --input-type=module -e 'import {randomBytes,pbkdf2Sync} from "node:crypto";const password=randomBytes(32).toString("base64url"),salt=randomBytes(16).toString("hex");console.log("Password",password);console.log("ADMIN_HASH",salt+":"+pbkdf2Sync(password,salt,100000,32,"sha256").toString("hex"))'
+~~~
+
+Use the generated high-entropy password. The server uses salted PBKDF2-HMAC-SHA256 with 100,000 iterations. Replacing ADMIN_HASH and redeploying invalidates prior session tokens. Access fails closed if it is absent.
+
+5. Only upon approval, merge to main. The existing GitHub workflow deploys automatically. Verify the commit under Deployments. Without sending test enquiries, check the following from a terminal and sign in at /admin privately. Verify the actual agency inbox, directory setting and draft controls. Check logout. Do not test submissions against real records.
+
+~~~sh
+curl -fsS https://influead.pages.dev/api/directory?visibility=1
+curl -fsS https://influead.pages.dev/api/studies
+curl -fsS https://influead.pages.dev/api/submit
+curl -i https://influead.pages.dev/api/admin
+~~~
+
+Expect visibility metadata, published studies, a public widget key and an unauthenticated 401 respectively. If rollback is required use the preceding Pages deployment and leave the additive schema in place. The older directory endpoint lacks the five-profile gate, so check public visibility before rollback.
 
 ## Operations
 
-Production uses D1 database influead bound as DB. Apply migrations/001.sql once in D1 before enabling forms. Pages production variables are TURNSTILE_SITEKEY (public) and TURNSTILE_SECRET (encrypted). The managed widget covers influead.pages.dev. The production handler requires this exact hostname and the action brand, creator or contact. Preview environments must stay separate from production data.
+- /admin provides a private inbox with 20 records per page and a CSV export of the displayed page. Treat exports as private. Open as text when importing to spreadsheets. Remove unnecessary copies. No emails or scheduling notifications are sent. Use influead@outlook.com to confirm arrangements directly.
+- Consultations are requests in India time, UTC+05:30. They start as New. Select Contacted, Scheduled, Completed or Cancelled after taking the corresponding action. A preferred time is not a reserved slot. Requests from one email for the same time are deduplicated unless cancelled.
+- Review applications in Creators. Check ownership, accuracy and public suitability before approval. The Approved directory tab works even when the listing is hidden. Auto requires at least five approved, consenting applications. Hidden always suppresses public listing. Unlist preserves permission. Record withdrawal clears consent and approval after a verified request. For deletion requests, verify identity and remove the specific row in D1 according to retention obligations. Do not include private information in public fields.
+- Campaigns manages real case studies. Add or edit text and HTTPS video links, and reference existing local images under /assets/ such as /assets/campaigns/photo.webp. Add approved WebP, AVIF, JPEG or PNG files through GitHub first. This repository is public even when the case study is a draft. No private uploads. Publish only with client approval. Clear the checkbox to unpublish. The homepage displays the newest 20 published studies ahead of the three illustrative concepts. Blank testimonials are omitted.
+- config.js controls quoteOnly, service packages, optional wordmark, verifiedLinkedIn (verified https://www.linkedin.com/in/ profile), founderPhoto (approved local /assets/ path), and whatsapp (international digits only, blank by default). Keep RS until an authentic image is available. Hero and filmmaker imagery are illustrative. Font licences are under assets.
+- schema.js holds shared validation. POST /api/submit handles four form kinds. GET /api/directory projects only approved, public fields. Public endpoints use no-store responses for dynamic data. No service worker, third-party analytics or tracking cookies. Staff cookies are essential, Secure, HttpOnly, SameSite Strict and last one hour. Session digests are stored in D1. Expired sessions are removed on login. Origin and custom request headers protect staff writes. Fixed ten-minute windows allow 5 sign-in attempts and 20 validated form attempts per network address. Expired hashed counters are cleaned on new activity.
+- Remain on Cloudflare Free. Watch D1 and Workers usage in the dashboard. Traffic above free allowances can interrupt service. The public email remains available as a fallback. No automatic upgrades, payments or paid integrations.
 
-Open Cloudflare D1 Studio for influead. Enquiries are stored here only. There are no email notifications. For an inbox view run
+## Local QA
 
-~~~sql
-SELECT id, kind, created_at, approved FROM submissions ORDER BY created_at DESC LIMIT 100;
+Use Node 24 and installed Chromium. Install development tools in a clean parent directory outside the public site. Commands below assume the checkout is named Influead. These packages are only for testing.
+
+~~~sh
+cd ..
+npm install --no-save miniflare@5.20261216.0 playwright-core@1.66.1
+cd Influead
+CHROME_PATH=/usr/bin/chromium node tests/qa.mjs
 ~~~
 
-Inspect the data JSON for the chosen row privately. Review profile ownership, names, links, consent and suitability before approving. For public listings replace the placeholder with the exact application ID.
+The suite runs the actual handlers against temporary Miniflare D1, applies both migrations, checks migration replay, uses synthetic local records, simulates Siteverify and intercepts browser requests. It checks forms, failures, access controls, directory visibility, campaign publication, consultations, calculators and keyboard paths. It does not use production data. Run in an isolated test environment. No production credentials are required.
 
-~~~sql
-UPDATE submissions SET approved=1 WHERE id='APPLICATION_ID' AND kind='creator' AND json_extract(data,'$.publish')=1;
-~~~
-
-To unlist, set approved=0 for the chosen row. On withdrawal also update the stored publish preference to false. Verify deletion requests privately and remove the record if no longer needed. The directory view exposes only selected fields and requires both approval and opt-in.
-
-## Local checks
-
-For a static preview serve the root with an HTTP server supporting extensionless HTML. For function tests use a local D1-compatible database with the migration applied and mocked Siteverify responses. Do not use production keys locally. To smoke-test, verify invalid entries stay on their step, back preserves values, a failed write never shows a reference, and duplicate email or social URLs are rejected. Test directory inclusion with both consent and approval on and off. Check the calculators using 1,000 followers, 45 likes and 5 comments for 5% engagement.
+For manual review use Pages preview for static pages. Preview forms intentionally cannot verify the production hostname. Use isolated tests for writes. Pages has no wrangler.toml or wrangler.jsonc because configuration lives in the existing Pages project. Do not add a second database or change the GitHub build command.

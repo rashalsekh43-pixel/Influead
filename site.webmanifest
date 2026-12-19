@@ -1,0 +1,20 @@
+{
+  "name": "Influead",
+  "short_name": "Influead",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#2447FF",
+  "background_color": "#F8F9FC",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

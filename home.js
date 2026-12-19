@@ -134,20 +134,20 @@ projects.forEach(([brand, title, ...copy], i) => {
   detail(
     "#p" + i,
     tag +
-      `<h3>${brand} / ${title}</h3>` +
+      `<h3>${brand} / ${title}</h3><h4>Campaign strategy</h4><p>${["Give each creator a different styling brief and release the three looks in sequence. Compare visits by creator using tagged links.", "Pair a routine video with a texture close-up. Compare completion and saves by format over the same period.", "Stagger visits across two weekends and tally redemptions by creator at the counter."][i]}</p>` +
       copy
         .map(
           (x, j) =>
             "<h4>" +
             [
-              "Creative direction",
+              "Visual direction",
               "Audience",
               "Objective",
               "Creator fit",
               "Proposed deliverables",
               "Timeline",
               "Illustrative budget",
-              "Suggested metrics",
+              "Measurement strategy",
             ][j] +
             "</h4>" +
             x,
@@ -169,11 +169,11 @@ const questions = [
     ],
     [
       "How much does influencer marketing cost?",
-      "Costs depend on creator rates, content formats, rights and logistics. See our project fees above.",
+      "Costs depend on creator rates, content formats, rights and logistics. See our project fees above or <a href='/consultation'>book a free consultation</a>.",
     ],
     [
       "Can small businesses work with Influead?",
-      "Yes. We can start with a single region, product or small group of nano-creators.",
+      "Yes. We can start with a single region, product or small group of nano-creators. <a href='/consultation'>Book a Free Consultation ↗</a>",
     ],
     [
       "How are creators selected?",
@@ -242,3 +242,65 @@ $(".faq .split").innerHTML = questions
       "</div>",
   )
   .join("");
+import { founderPhoto, verifiedLinkedIn } from "./config.js";
+if (/^\/assets\/[\w./-]+$/.test(founderPhoto)) {
+  const pic = new Image();
+  pic.alt = "Rashal Sekh";
+  pic.onload = () => $(".founder strong").replaceWith(pic);
+  pic.src = founderPhoto;
+}
+if (/^https:\/\/(www\.)?linkedin\.com\/in\/[\w-]+\/?$/.test(verifiedLinkedIn)) {
+  const a = document.createElement("a");
+  a.href = verifiedLinkedIn;
+  a.textContent = "LinkedIn →";
+  $(".founder .actions").append(a);
+}
+async function clientWork() {
+  const response = await fetch("/api/studies");
+  if (!response.ok) return;
+  const cases = await response.json();
+  if (!cases.length) return;
+  const root = $("#clients");
+  function add(parent, tag, text) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  add(root, "h3", "Client campaigns");
+  for (const c of cases) {
+    const section = add(root, "details", "");
+    const summary = add(section, "summary", c.client + " / " + c.title);
+    function picture(parent, path, alt) {
+      const img = new Image();
+      img.loading = "lazy";
+      img.alt = alt;
+      img.src = path;
+      parent.prepend(img);
+    }
+    if (c.logo) picture(summary, c.logo, c.client);
+    add(section, "p", c.description);
+    for (const [key, label] of [
+      ["objectives", "Objectives"],
+      ["deliverables", "Deliverables"],
+      ["metrics", "Results"],
+    ])
+      if (c[key]) {
+        add(section, "h4", label);
+        add(section, "p", c[key]);
+      }
+    if (c.photos) {
+      const images = add(section, "div", "");
+      images.className = "grid";
+      for (const path of c.photos.split(/\r?\n/))
+        picture(images, path, c.title);
+    }
+    if (c.videos)
+      c.videos.split(/\r?\n/).forEach((url, i) => {
+        add(section, "a", "Watch video " + (i + 1) + " →").href = url;
+      });
+    if (c.testimonial) add(section, "blockquote", c.testimonial);
+  }
+  root.hidden = false;
+}
+clientWork().catch(() => {});

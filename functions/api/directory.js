@@ -40,13 +40,22 @@ export async function onRequestGet({ request, env }) {
     Math.max(0, parseInt(params.get("offset")) || 0),
   );
   try {
+    const gate = await env.DB.prepare(
+      "SELECT visible FROM directory_gate",
+    ).first();
+    if (!gate?.visible || params.has("visibility"))
+      return Response.json(
+        { visible: !!gate?.visible, items: [], more: false },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    where.push("(SELECT visible FROM directory_gate)=1");
     const { results } = await env.DB.prepare(
       `SELECT name,city,state,language,followers,instagram,youtube,collab,niche FROM directory ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order}, name,instagram,youtube LIMIT 13 OFFSET ?`,
     )
       .bind(...values, offset)
       .all();
     return Response.json(
-      { items: results.slice(0, 12), more: results.length > 12 },
+      { visible: true, items: results.slice(0, 12), more: results.length > 12 },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

@@ -1,6 +1,6 @@
-import { whatsapp } from "./config.js";
+import { whatsapp, wordmark } from "./config.js";
 const logo =
-  '<a href="/" class="logo"><img src="/influead-logo.png" alt="Influead home" width="90" height="45"></a>';
+  '<a href="/" class="logo"><img src="/assets/mark.webp" alt="Influead home" width="90" height="45"></a>';
 const email = '<a href="mailto:influead@outlook.com">influead@outlook.com</a>';
 const ig =
   '<a href="https://www.instagram.com/influead/">Instagram <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>';
@@ -12,8 +12,8 @@ const start =
 const header = document.querySelector("header");
 header.innerHTML = `<div class="wrap bar">${logo}<button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button><nav id="menu">${links}${contact}${start}</nav></div>`;
 document.querySelector("footer").innerHTML =
-  `<div class="sky"><div class="wrap block"><h2>Let’s make something worth talking about.</h2><div class="actions">${start}<a class="btn outline" href="/creators">Join as a Creator →</a><a href="mailto:influead@outlook.com">Send an Email <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>${ig}${/^[1-9]\d{7,14}$/.test(whatsapp) ? '<a href="https://wa.me/' + whatsapp + '">WhatsApp <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>' : ""}</div></div></div>
-<div class="wrap"><div class="foot"> <div>${logo}<p>Influencer marketing for emerging brands across India.</p>${email}</div><div>${links}</div><div>${contact}<a href="/tools">Free Tools</a><a href="/directory">Creator directory</a><a href="/#pricing">Pricing</a>${ig}</div><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a><a href="/cookies">Cookie Policy</a><a href="/security">Security</a></div></div>
+  `<div class="sky"><div class="wrap block"><h2>Let’s make something worth talking about.</h2><div class="actions">${start}<a class="btn outline" href="/creators">Join as a Creator →</a><a href="mailto:influead@outlook.com">Send an Email <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>${ig}${/^[1-9]\d{7,14}$/.test(whatsapp) ? '<a href="https://wa.me/' + whatsapp + '">WhatsApp <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>' : ""}</div>${location.pathname === "/" ? "<div data-consult></div>" : ""}</div></div>
+<div class="wrap"><div class="foot"> <div>${logo}<p>Influencer marketing for emerging brands across India.</p>${email}</div><div>${links}</div><div>${contact}<a href="/tools">Free Tools</a><a hidden data-directory href="/directory">Creator directory</a><a href="/#pricing">Pricing</a>${ig}</div><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a><a href="/cookies">Cookie Policy</a><a href="/security">Security</a></div></div>
 <strong class="word">INFLUEAD</strong><small>© ${new Date().getFullYear()} Influead · West Bengal, India</small></div>`;
 const toggle = header.querySelector("button");
 function menu(open) {
@@ -43,10 +43,37 @@ function active() {
     let current =
       location.pathname === "/"
         ? (a.hash.slice(1) || a.pathname.slice(1) || "home") === id
-        : a.pathname === location.pathname;
+        : !a.hash && a.pathname === location.pathname;
     if (current) a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
   }
 }
 active();
 addEventListener("scroll", active, { passive: true });
+if (wordmark)
+  document
+    .querySelectorAll(".logo")
+    .forEach((a) =>
+      a.insertAdjacentHTML("beforeend", '<b aria-hidden="true">INFLUEAD</b>'),
+    );
+for (const slot of document.querySelectorAll("[data-consult]")) {
+  slot.innerHTML = `<div><h3>Not sure where to start?</h3><p>Tell us about your brand and let's explore what your first influencer campaign could look like.</p></div><a class="btn" href="/consultation">Book a Free Consultation <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>`;
+}
+if (location.pathname !== "/directory")
+  fetch("/api/directory?visibility=1")
+    .then((r) => r.json())
+    .then(({ visible }) => {
+      if (visible)
+        document
+          .querySelectorAll("[data-directory]")
+          .forEach((link) => (link.hidden = false));
+    })
+    .catch(() => {});
+else {
+  const catalogue = document.querySelector("#catalogue");
+  new MutationObserver(() => {
+    document
+      .querySelectorAll("[data-directory]")
+      .forEach((link) => (link.hidden = catalogue.hidden));
+  }).observe(catalogue, { attributes: true, attributeFilter: ["hidden"] });
+}

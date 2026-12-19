@@ -1,3 +1,4 @@
+import { allowed, sameOrigin } from "../../server.js";
 import { forms, validate } from "../../schema.js";
 const reply = (message, status = 400) => Response.json({ message }, { status });
 export function onRequestGet({ env }) {
@@ -8,11 +9,7 @@ export function onRequestGet({ env }) {
 }
 export async function onRequestPost({ request, env }) {
   const url = new URL(request.url);
-  if (
-    request.headers.get("Origin") !== url.origin ||
-    !request.headers.get("Content-Type")?.startsWith("application/json")
-  )
-    return reply("Invalid request.", 403);
+  if (!sameOrigin(request)) return reply("Invalid request.", 403);
   if (!env.DB || !env.TURNSTILE_SECRET)
     return reply("Service unavailable.", 503);
   if (Number(request.headers.get("Content-Length")) > 32768)
@@ -45,6 +42,11 @@ export async function onRequestPost({ request, env }) {
   }
   const ref = kind.toUpperCase() + "-" + id;
   try {
+    if (!(await allowed({ request, env }, "submit", 20)))
+      return reply(
+        "Too many attempts. Please wait ten minutes or email us.",
+        429,
+      );
     const verification = await fetch(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       {
@@ -65,11 +67,18 @@ export async function onRequestPost({ request, env }) {
       url.hostname !== "influead.pages.dev"
     )
       return reply("Verification failed. Please try again.", 403);
-    const result = await env.DB.prepare(
-      "INSERT INTO submissions (id,kind,data) VALUES (?,?,?) ON CONFLICT DO NOTHING",
-    )
-      .bind(ref, kind, JSON.stringify(data))
-      .run();
+    const result =
+      kind === "consultation"
+        ? await env.DB.prepare(
+            "INSERT INTO consultations(id,data) VALUES(?,?) ON CONFLICT DO NOTHING",
+          )
+            .bind(ref, JSON.stringify(data))
+            .run()
+        : await env.DB.prepare(
+            "INSERT INTO submissions (id,kind,data) VALUES (?,?,?) ON CONFLICT DO NOTHING",
+          )
+            .bind(ref, kind, JSON.stringify(data))
+            .run();
     if (!result.success) throw Error();
     if (result.meta.changes !== 1)
       return reply(
