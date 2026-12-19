@@ -256,8 +256,7 @@ p {
   color: var(--blue);
   width: 100%;
 }
-.photo,
-.portrait {
+.photo {
   background: url(/assets/portraits.webp) center/300% auto no-repeat;
   display: block;
 }
@@ -507,7 +506,8 @@ small {
 .portrait {
   aspect-ratio: 1.1;
   border-radius: 18px;
-  background-position: right 35%;
+  width: 100%;
+  object-fit: cover;
 }
 ul {
   padding-left: 20px;
