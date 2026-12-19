@@ -127,16 +127,14 @@ const projects = [
 ];
 projects.forEach(([brand, title, ...copy], i) => {
   const tag = '<span class="label">Concept campaign — not client work</span>';
-  const pic = `<span class="project p${i}"></span>`;
   $(".projects").insertAdjacentHTML(
     "beforeend",
-    `<button id="p${i}">${pic}${tag}<h3>${brand} <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></h3>${title}</button>`,
+    `<button id="p${i}">${tag}<h3>${brand} <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></h3>${title}</button>`,
   );
   detail(
     "#p" + i,
     tag +
       `<h3>${brand} / ${title}</h3>` +
-      pic +
       copy
         .map(
           (x, j) =>

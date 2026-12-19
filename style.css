@@ -257,8 +257,7 @@ p {
   width: 100%;
 }
 .photo,
-.portrait,
-.project {
+.portrait {
   background: url(/assets/portraits.webp) center/300% auto no-repeat;
   display: block;
 }
@@ -530,21 +529,13 @@ ul li::marker {
 .dark .label {
   color: var(--lime);
 }
-.project {
-  aspect-ratio: 0.8;
-  background-image: url(/assets/concepts.webp);
-  border-radius: 14px;
-  margin-bottom: 24px;
-  transition: 0.3s;
+.projects button {
+  border-top: 1px solid #ffffff50;
+  padding-top: 24px;
+  align-self: start;
 }
-.p0 {
-  background-position: left center;
-}
-.p2 {
-  background-position: right center;
-}
-.projects button:hover .project {
-  translate: 0 -6px;
+.projects button:hover {
+  border-color: var(--lime);
 }
 .projects h3,
 .prices h3,
@@ -571,9 +562,6 @@ dialog::backdrop {
   top: 6px;
   right: 22px;
   font-size: 32px;
-}
-dialog .project {
-  aspect-ratio: 1.6;
 }
 h4 {
   margin-top: 20px;
@@ -898,9 +886,6 @@ output strong {
   }
   .block h2 {
     max-width: 100%;
-  }
-  .project {
-    aspect-ratio: 1;
   }
   .actions {
     gap: 16px;
