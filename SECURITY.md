@@ -1,22 +1,7 @@
 # Security
 
-This repository contains a static frontend. It does not implement authentication, payments, private storage, or a database.
+Report problems privately to influead@outlook.com. Use your own data only. Never include credentials or personal records in public issues.
 
-Before production:
-- Use HTTPS.
-- Add server-side authentication and authorization.
-- Hash passwords with Argon2id or bcrypt.
-- Use secure, HTTP-only, SameSite cookies for sessions.
-- Validate all input on the server.
-- Use parameterized database queries.
-- Add rate limiting and CSRF protection where applicable.
-- Configure security headers and a restrictive Content Security Policy.
-- Validate and safely store uploaded files.
-- Keep secrets in environment variables.
-- Never store raw payment-card data.
-- Verify payment webhooks.
-- Add audit logging without storing secrets.
-- Run dependency and security scans.
-- Have privacy/legal documents reviewed for the jurisdictions where the service operates.
+Limit D1 and Pages access to authorised staff. Rotate Turnstile credentials in Cloudflare if exposed. Review stored data regularly and remove obsolete records. Do not execute submitted text or blindly follow submitted links. Check creator consent before approval and promptly unlist withdrawn profiles.
 
-Do not claim the website is 100% secure or legally compliant.
+Form handlers validate fields, origin and Turnstile responses and use bound SQL parameters. Production refuses writes if DB or verification is unavailable. Review policy copy and retention practices before expanding collection.

@@ -1,60 +1,52 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-  const year = document.querySelectorAll("[data-year]");
-  year.forEach(el => el.textContent = new Date().getFullYear());
-
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
-  const installButton = document.querySelector("[data-pwa-install]");
-  let installPrompt;
-
-  if (isStandalone) document.body.classList.add("pwa-standalone");
-
-  window.addEventListener("beforeinstallprompt", event => {
-    if (isStandalone || !installButton) return;
-    event.preventDefault();
-    installPrompt = event;
-    installButton.hidden = false;
-  });
-
-  installButton?.addEventListener("click", async () => {
-    if (!installPrompt) return;
-    const prompt = installPrompt;
-    installPrompt = null;
-    installButton.hidden = true;
-    await prompt.prompt();
-    await prompt.userChoice;
-  });
-
-  window.addEventListener("appinstalled", () => {
-    installPrompt = null;
-    if (installButton) installButton.hidden = true;
-  });
-
-  if ("serviceWorker" in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register("/service-worker.js", { scope: "/" })
-      .catch(error => console.error("Influead service worker registration failed:", error));
-  }
-
-  if (isStandalone) {
-    document.addEventListener("contextmenu", event => {
-      if (!event.target.closest("a,button,input,textarea,select,option,label,summary,[contenteditable='true'],[role='button'],[role='link'],[role='menuitem']")) {
-        event.preventDefault();
-      }
-    });
-    document.querySelectorAll("img").forEach(image => {
-      image.draggable = false;
-    });
-  }
-
-  const menu = document.querySelector("[data-menu]");
-  const nav = document.querySelector(".nav-links");
-  if (menu && nav) menu.addEventListener("click", () => nav.classList.toggle("open"));
-
-  const consent = document.querySelector("[data-cookie]");
-  if (consent && !localStorage.getItem("cf_cookie_ok")) consent.hidden = false;
-  document.querySelector("[data-cookie-accept]")?.addEventListener("click", () => {
-    localStorage.setItem("cf_cookie_ok", "1");
-    if (consent) consent.hidden = true;
-  });
+import { whatsapp } from "./config.js";
+const logo =
+  '<a href="/" class="logo"><img src="/influead-logo.png" alt="Influead home" width="90" height="45"></a>';
+const email = '<a href="mailto:influead@outlook.com">influead@outlook.com</a>';
+const ig =
+  '<a href="https://www.instagram.com/influead/">Instagram <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>';
+const links =
+  '<a href="/">Home</a><a href="/#services">Services</a><a href="/brands">For Brands</a><a href="/creators">For Creators</a><a href="/#work">Our Work</a><a href="/#about">About</a>';
+const contact = '<a href="/contact">Contact</a>';
+const start =
+  '<a class="btn" href="/brands#apply">Start a Campaign <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>';
+const header = document.querySelector("header");
+header.innerHTML = `<div class="wrap bar">${logo}<button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button><nav id="menu">${links}${contact}${start}</nav></div>`;
+document.querySelector("footer").innerHTML =
+  `<div class="sky"><div class="wrap block"><h2>Let’s make something worth talking about.</h2><div class="actions">${start}<a class="btn outline" href="/creators">Join as a Creator →</a><a href="mailto:influead@outlook.com">Send an Email <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>${ig}${/^[1-9]\d{7,14}$/.test(whatsapp) ? '<a href="https://wa.me/' + whatsapp + '">WhatsApp <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a>' : ""}</div></div></div>
+<div class="wrap"><div class="foot"> <div>${logo}<p>Influencer marketing for emerging brands across India.</p>${email}</div><div>${links}</div><div>${contact}<a href="/tools">Free Tools</a><a href="/directory">Creator directory</a><a href="/#pricing">Pricing</a>${ig}</div><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a><a href="/cookies">Cookie Policy</a><a href="/security">Security</a></div></div>
+<strong class="word">INFLUEAD</strong><small>© ${new Date().getFullYear()} Influead · West Bengal, India</small></div>`;
+const toggle = header.querySelector("button");
+function menu(open) {
+  header.classList.toggle("open", open);
+  toggle.setAttribute("aria-expanded", open);
+}
+toggle.onclick = () => menu(!header.classList.contains("open"));
+document.addEventListener("click", (e) => {
+  if (!toggle.contains(e.target)) menu(false);
 });
+header.onfocusout = (e) => {
+  if (!header.contains(e.relatedTarget)) menu(false);
+};
+header.onkeydown = (e) => {
+  if (e.key === "Escape") {
+    menu(false);
+    toggle.focus();
+  }
+};
+const sections = [...document.querySelectorAll("section[id]")];
+function active() {
+  header.classList.toggle("solid", scrollY > 20);
+  let id = sections
+    .filter((s) => s.getBoundingClientRect().top < innerHeight * 0.4)
+    .at(-1)?.id;
+  for (let a of header.querySelectorAll("nav a:not(.btn)")) {
+    let current =
+      location.pathname === "/"
+        ? (a.hash.slice(1) || a.pathname.slice(1) || "home") === id
+        : a.pathname === location.pathname;
+    if (current) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  }
+}
+active();
+addEventListener("scroll", active, { passive: true });

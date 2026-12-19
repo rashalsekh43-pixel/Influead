@@ -1,33 +1,32 @@
-# Influead Geometric Website
+# INFLUEAD
 
-A static, vanilla HTML/CSS/JavaScript website for Influead.
+Static HTML, CSS, ES modules and Cloudflare Pages Functions for https://influead.pages.dev/. Pages publishes the repository root from main with an empty build command. Every push to main can go live. Do not store secrets, exports, private files or application data in this public repository.
 
-## Pages
-- `index.html` landing page
-- `login.html`, `signup.html` creator and brand contact links
-- `creator-dashboard.html`, `brand-dashboard.html` creator and brand contact links
-- `contact.html` contact information
-- `privacy.html`, `terms.html`, `cookies.html`, `security.html` legal and trust policies
+## Editing
 
-## Stack
-- HTML5
-- CSS3 with centralized custom properties
-- Vanilla JavaScript
-- Vite
-- Supabase JavaScript client
-- Google Fonts: Outfit + Plus Jakarta Sans
+- Edit page content in the corresponding HTML, shared navigation and footer in script.js, services, concepts and FAQ in home.js and design tokens in style.css.
+- In config.js set quoteOnly to true to replace all package prices with Request a quote. The WhatsApp link stays hidden until whatsapp contains the business number in international digits without punctuation. No checkout or payment collection.
+- schema.js defines form steps, enumerations and validation shared by the browser and server. Editing fields may require corresponding changes to the SQL view and privacy notice.
+- The original wordmark and cloud background are retained. The generated editorial illustrations represent fictional scenarios. Inter and IBM Plex Mono are bundled with their licences.
 
-## Important
-The Supabase client is installed and configured through `supabase-client.js`. Authentication and database features still need to be connected to the relevant pages and tables. For creator, brand, account, or campaign inquiries, contact Influead by email.
+## Operations
 
-## Supabase setup
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env`.
-3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` using the Project URL and publishable key from the Supabase project settings.
-4. Import `supabase` from `./supabase-client.js` in browser code that needs Supabase.
-5. Enable Row Level Security (RLS) and create policies for every table before using the publishable key in the browser. Never put a service-role key or database password in frontend code or a `VITE_` variable.
+Production uses D1 database influead bound as DB. Apply migrations/001.sql once in D1 before enabling forms. Pages production variables are TURNSTILE_SITEKEY (public) and TURNSTILE_SECRET (encrypted). The managed widget covers influead.pages.dev. The production handler requires this exact hostname and the action brand, creator or contact. Preview environments must stay separate from production data.
 
-Run `npm run dev` to start the local development server and `npm run build` to build all site pages.
+Open Cloudflare D1 Studio for influead. Enquiries are stored here only. There are no email notifications. For an inbox view run
 
-## Deploy
-Deploy the generated `dist` directory to a static host such as Cloudflare Pages. Configure the two `VITE_SUPABASE_*` values in the hosting provider's build environment. Keep `.env` private and uncommitted.
+~~~sql
+SELECT id, kind, created_at, approved FROM submissions ORDER BY created_at DESC LIMIT 100;
+~~~
+
+Inspect the data JSON for the chosen row privately. Review profile ownership, names, links, consent and suitability before approving. For public listings replace the placeholder with the exact application ID.
+
+~~~sql
+UPDATE submissions SET approved=1 WHERE id='APPLICATION_ID' AND kind='creator' AND json_extract(data,'$.publish')=1;
+~~~
+
+To unlist, set approved=0 for the chosen row. On withdrawal also update the stored publish preference to false. Verify deletion requests privately and remove the record if no longer needed. The directory view exposes only selected fields and requires both approval and opt-in.
+
+## Local checks
+
+For a static preview serve the root with an HTTP server supporting extensionless HTML. For function tests use a local D1-compatible database with the migration applied and mocked Siteverify responses. Do not use production keys locally. To smoke-test, verify invalid entries stay on their step, back preserves values, a failed write never shows a reference, and duplicate email or social URLs are rejected. Test directory inclusion with both consent and approval on and off. Check the calculators using 1,000 followers, 45 likes and 5 comments for 5% engagement.
