@@ -51,7 +51,8 @@ const tools = [
           ],
         ],
         [(each * n) / 100, fee, shipping, production].map(
-          (x) => (100 * x) / Math.max(1, budget, fee + shipping + production),
+          (x) =>
+            (100 * x) / Math.max(0.01, budget, fee + shipping + production),
         ),
       ];
     },
@@ -69,9 +70,18 @@ const tools = [
     ],
     "Use the same rates and number of posts per creator. Additional fees apply once to the campaign. Enter costs in rupees.",
     ([n, r, nr, s, ns, extra]) => {
-      const reels = n * r * nr,
-        stories = n * s * ns,
-        total = reels + stories + extra;
+      const reelPaise = n * Math.round(r * 100) * nr,
+        storyPaise = n * Math.round(s * 100) * ns,
+        totalPaise = reelPaise + storyPaise + Math.round(extra * 100);
+      if (!Number.isSafeInteger(totalPaise))
+        return [
+          "Amount too large for a precise estimate. Reduce the rates or quantities.",
+          [],
+          [],
+        ];
+      const reels = reelPaise / 100,
+        stories = storyPaise / 100,
+        total = totalPaise / 100;
       return [
         money(total) + " estimated total",
         [

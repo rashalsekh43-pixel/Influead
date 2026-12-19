@@ -6,10 +6,25 @@
     <title>Creator directory | INFLUEAD</title>
     <meta
       name="description"
-      content="Influead manages influencer campaigns, creator discovery and UGC for Indian brands from West Bengal, India."
+      content="Find creators by location, language and niche or request a personalised shortlist for your brand."
     />
+    <link rel="icon" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/icon-192.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href="https://influead.pages.dev/directory" />
-    <link rel="icon" href="/INFLUEAD.png" />
+    <meta property="og:title" content="Creator directory | INFLUEAD" />
+    <meta
+      property="og:description"
+      content="Find creators by location, language and niche or request a personalised shortlist for your brand."
+    />
+    <meta property="og:url" content="https://influead.pages.dev/directory" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://influead.pages.dev/assets/icon-512.png"
+    />
+    <meta property="og:image:alt" content="Influead logo" />
+    <meta name="twitter:card" content="summary" />
     <link
       rel="preload"
       href="/assets/inter.woff2"
@@ -27,9 +42,21 @@
     <main id="main">
       <section class="wrap block">
         <div class="label">Creator directory</div>
-        <h1>Discover creators.</h1>
-        <form class="filters"></form>
-        <div id="results" aria-live="polite"></div>
+        <div id="shortlist">
+          <h1>Find the right creators for your campaign.</h1>
+          <p>
+            Tell us about your brand, audience and budget. Our team will prepare
+            a personalised creator shortlist based on your requirements.
+          </p>
+          <a class="btn" href="/brands?interest=Creator%20Discovery#apply"
+            >Request a Creator Shortlist →</a
+          >
+        </div>
+        <div id="catalogue" hidden>
+          <h1>Discover creators.</h1>
+          <form class="filters"></form>
+          <div id="results" aria-live="polite"></div>
+        </div>
       </section>
     </main>
     <footer></footer>

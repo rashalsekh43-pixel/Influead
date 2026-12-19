@@ -1,12 +1,19 @@
-import { forms, validate } from "./schema.js";
+import { forms, validate, services } from "./schema.js";
 const panel = document.querySelector("#apply"),
   kind = panel.dataset.kind,
   steps = forms[kind];
 const data = {},
   id = crypto.randomUUID();
 const interest = new URLSearchParams(location.search).get("interest");
-if (kind === "brand" && interest)
-  data.details = "Interested in " + interest.slice(0, 140);
+if (kind === "brand" && interest) {
+  if (services.includes(interest)) data.service = interest;
+  else data.details = "Interested in " + interest.slice(0, 140);
+  const note = document.createElement("p");
+  note.textContent = "Campaign interest · " + interest.slice(0, 140);
+
+  note.className = "interest";
+  panel.parentElement.firstElementChild.prepend(note);
+}
 let step = 0,
   widget,
   token = "",
@@ -16,7 +23,7 @@ const fallback =
   '<p>Prefer email? <a href="mailto:influead@outlook.com">influead@outlook.com</a></p>';
 function field([key, label, type = "text", optional]) {
   const attrs = `name="${key}" ${optional ? "" : "required"}`;
-  const title = label + (optional ? " (optional)" : "");
+  const title = label + (optional ? " (optional)" : " *");
   if (type === "checkbox")
     return `<label class="wide"><input type="checkbox" ${attrs}> ${title.replace("Privacy Policy", '<a target="_blank" rel="noopener" href="/privacy">Privacy Policy</a>')}</label>`;
   let control = Array.isArray(type)
@@ -51,7 +58,7 @@ function render(focus = false) {
   const [title, ...fields] = steps[step] || ["Review submission"];
   panel.innerHTML = `<form>${steps.length > 1 ? "<small>Step " + (step + 1) + " of " + (steps.length + 1) + '</small><progress aria-label="Progress" value="' + (step + 1) + '" max="' + (steps.length + 1) + '"></progress>' : ""}
  <h3 tabindex="-1">${title}</h3>${fields.some((f) => f[0] === "instagram") ? "<p>Include at least one Instagram or YouTube profile. Use your primary channel for averages.</p>" : ""}
- <div class="fields">${fields.map(field).join("")}</div><dl></dl><div class="check"></div><p role="alert"></p>
+ <small>* Required</small><div class="fields">${fields.map(field).join("")}</div><dl></dl><div class="check"></div><p role="alert"></p>
  <div class="actions">${step ? '<button type="button">← Back</button>' : ""}<button type="submit" class="btn">${last ? "Submit" : "Next →"}</button></div>${fallback}</form>`;
   const form = panel.querySelector("form"),
     error = form.querySelector("[role=alert]"),
@@ -82,7 +89,18 @@ function render(focus = false) {
       }
   if (last) {
     send.disabled = true;
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.textContent = "Loading verification…";
+    form.querySelector(".check").before(status);
+    const timeout = setTimeout(() => {
+      if (form.isConnected && !token)
+        error.textContent =
+          "Verification is taking longer than expected. You can also email us below.";
+    }, 15000);
     const fail = () => {
+      clearTimeout(timeout);
+      status.textContent = "";
       if (form.isConnected) {
         token = "";
         send.disabled = true;
@@ -94,16 +112,23 @@ function render(focus = false) {
       .then(([{ sitekey }]) => {
         if (!form.isConnected) return;
         if (!sitekey) return fail();
+        status.textContent = "";
         widget = window.turnstile.render(form.querySelector(".check"), {
           sitekey,
           action: kind,
-          size: "flexible",
+          size: matchMedia("(max-width: 380px)").matches
+            ? "compact"
+            : "flexible",
           callback: (t) => {
+            clearTimeout(timeout);
+            status.textContent = "";
             token = t;
             send.disabled = false;
-            error.textContent = "";
+            if (error.textContent.startsWith("Verification"))
+              error.textContent = "";
           },
           "expired-callback": () => {
+            status.textContent = "Verification expired. Please verify again.";
             token = "";
             send.disabled = true;
           },
@@ -137,6 +162,15 @@ function render(focus = false) {
       error.textContent = err.message;
       return;
     }
+    if (
+      kind === "consultation" &&
+      data.method === "Phone" &&
+      !data.phone &&
+      step === 1
+    ) {
+      error.textContent = "Go back to add your phone number or select email.";
+      return;
+    }
     if (!last) {
       step++;
       render(true);
@@ -164,6 +198,9 @@ function render(focus = false) {
         '<h3 tabindex="-1">Thank you.</h3><p>Your ' +
         (kind === "creator" ? "application ID" : "enquiry reference") +
         "</p><strong></strong>" +
+        (kind === "consultation"
+          ? "<p>Request received. Your preferred time is subject to confirmation by our team.</p>"
+          : "") +
         fallback;
       panel.querySelector("strong").textContent = result.reference;
       panel.querySelector("h3").focus();

@@ -8,8 +8,40 @@
       name="description"
       content="Influead manages influencer campaigns, creator discovery and UGC for Indian brands from West Bengal, India."
     />
+    <link rel="icon" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/icon-192.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href="https://influead.pages.dev/" />
-    <link rel="icon" href="/INFLUEAD.png" />
+    <meta
+      property="og:title"
+      content="Influencer Marketing Agency in India | INFLUEAD"
+    />
+    <meta
+      property="og:description"
+      content="Influead manages influencer campaigns, creator discovery and UGC for Indian brands from West Bengal, India."
+    />
+    <meta property="og:url" content="https://influead.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://influead.pages.dev/assets/icon-512.png"
+    />
+    <meta property="og:image:alt" content="Influead logo" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preload" href="/assets/portraits.webp" as="image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Influead",
+        "url": "https://influead.pages.dev/",
+        "logo": "https://influead.pages.dev/assets/icon-512.png",
+        "email": "influead@outlook.com",
+        "sameAs": ["https://www.instagram.com/influead/"],
+        "founder": { "@type": "Person", "name": "Rashal Sekh" },
+        "areaServed": "India"
+      }
+    </script>
     <link
       rel="preload"
       href="/assets/inter.woff2"
@@ -145,7 +177,11 @@
                   fill="none"
                 >
                   <path d="M4 16L16 4M4 4h12v12" /></svg></a
-              ><a href="/directory">Browse creators →</a>
+              ><a href="/brands?interest=Creator%20Discovery#apply"
+                >Request a Creator Shortlist →</a
+              ><a hidden data-directory href="/directory"
+                >Creator directory →</a
+              >
             </div>
           </div>
           <ol class="steps">
@@ -183,7 +219,12 @@
         </div>
       </section>
       <section id="creators" class="wrap block split">
-        <img class="portrait" loading="lazy" src="/assets/filmmaker.webp" alt="A filmmaker checking the camera screen in a sunlit studio" />
+        <img
+          class="portrait"
+          loading="lazy"
+          src="/assets/filmmaker.webp"
+          alt="A filmmaker checking the camera screen in a sunlit studio"
+        />
         <div>
           <div class="label">03 / For creators</div>
           <h2>Create what you love.<br />Collaborate with brands.</h2>
@@ -221,18 +262,34 @@
         <div class="wrap block">
           <div class="label">04 / Our work</div>
           <h2>Good ideas deserve the right audience.</h2>
+          <div id="clients" hidden></div>
+          <h3>Concept campaigns</h3>
           <div class="grid projects"></div>
         </div>
       </section>
       <section id="pricing" class="wrap block">
-        <div class="label">05 / Introductory project fees</div>
+        <div class="label">05 / Project-based agency service fees</div>
         <h2>Plan for your budget.</h2>
+        <p>
+          Every campaign is different. Final pricing depends on the number of
+          creators, content requirements, campaign duration and scope of work.
+        </p>
         <div class="grid prices"></div>
+        <p>
+          Launch covers planning and initial outreach. Growth adds negotiation,
+          approvals and reporting. Scale covers custom, longer-term campaigns
+          across platforms. Your written quote sets the creator count,
+          deliverables, approval rounds and usage rights.
+        </p>
         <p>
           Creator fees, product costs, shipping, advertising expenditure and
           additional production expenses are separate unless explicitly included
           in a quotation.
+          <a href="/brands?interest=Custom%20quotation#apply"
+            >Request a custom quotation →</a
+          >
         </p>
+        <div data-consult></div>
       </section>
       <section class="sky">
         <div class="wrap block">
@@ -307,6 +364,15 @@
           <strong>RS</strong>
           <h3>Rashal Sekh</h3>
           Founder, Influead<br />West Bengal, India
+          <blockquote>
+            “I started Influead with a simple idea — influencer marketing should
+            be accessible to businesses of every size. I want to help emerging
+            brands discover creators who genuinely connect with their audience
+            while creating meaningful opportunities for independent creators.”
+          </blockquote>
+          <div class="actions">
+            <a class="btn" href="mailto:influead@outlook.com">Email Rashal →</a>
+          </div>
         </div>
       </section>
       <section class="wrap block faq">

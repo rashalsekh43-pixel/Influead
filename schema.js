@@ -12,7 +12,46 @@ const name = ["name", "Full name"],
   email = ["email", "Email address", "email"],
   phone = ["phone", "Phone number", "tel", true],
   privacy = ["privacy", "I acknowledge the Privacy Policy", "checkbox"];
+export const services = [
+  "Creator Discovery",
+  "Influencer Marketing",
+  "Campaign Management",
+  "UGC Production",
+  "Product Seeding",
+  "Performance Reporting",
+];
 export const forms = {
+  consultation: [
+    [
+      "Your business",
+      name,
+      ["brand", "Brand name"],
+      email,
+      phone,
+      ["website", "Website or Instagram URL", "url"],
+      ["category", "Business category"],
+    ],
+    [
+      "Your preferences",
+      [
+        "budget",
+        "Estimated marketing budget",
+        [
+          "Under ₹5,000",
+          "₹5,000 – ₹10,000",
+          "₹10,000 – ₹25,000",
+          "₹25,000 – ₹50,000",
+          "Above ₹50,000",
+          "Need guidance",
+        ],
+      ],
+      ["method", "Preferred contact method", ["Email", "Phone"]],
+      ["preferred", "Preferred date and time (IST)", "datetime-local"],
+      ["message", "Additional message", "textarea", true],
+      privacy,
+    ],
+  ],
+
   brand: [
     [
       "Business information",
@@ -25,6 +64,7 @@ export const forms = {
     ],
     [
       "Campaign information",
+      ["service", "Agency service", services, true],
       [
         "objective",
         "Campaign objective",
@@ -137,7 +177,13 @@ export function validate(kind, raw, steps = forms[kind]) {
         fail();
       if (Array.isArray(type) && !type.includes(value)) fail();
       if (type === "email") {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) fail();
+        if (
+          !/^[^\s@<>]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(
+            value,
+          ) ||
+          value.includes("..")
+        )
+          fail();
         value = value.toLowerCase();
       }
       if (
@@ -151,6 +197,16 @@ export function validate(kind, raw, steps = forms[kind]) {
         (!/^\d{1,10}$/.test(value) || (key === "count" && Number(value) < 1))
       )
         fail();
+      if (type === "datetime-local") {
+        const date = new Date(value + "+05:30");
+        if (
+          !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value) ||
+          !Number.isFinite(+date) ||
+          new Date(+date + 19800000).toISOString().slice(0, 16) !== value ||
+          date <= new Date()
+        )
+          throw Error("Choose a future date and time in India (IST).");
+      }
       if (type === "url") {
         let url;
         try {
@@ -162,7 +218,10 @@ export function validate(kind, raw, steps = forms[kind]) {
           !["https:", "http:"].includes(url.protocol) ||
           url.username ||
           url.password ||
-          !url.hostname.includes(".")
+          !url.hostname.includes(".") ||
+          /\s/.test(value) ||
+          !/^https?:\/\//i.test(value) ||
+          url.hostname.split(".").some((part) => !part)
         )
           fail();
         if (["instagram", "youtube"].includes(key)) {
@@ -190,5 +249,7 @@ export function validate(kind, raw, steps = forms[kind]) {
     throw Error(
       "Provide at least one Instagram profile or YouTube channel URL.",
     );
+  if (data.method === "Phone" && "phone" in data && !data.phone)
+    throw Error("Go back to add your phone number or select email.");
   return data;
 }

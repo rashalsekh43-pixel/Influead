@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Staff sign-in | INFLUEAD</title>
+    <meta
+      name="description"
+      content="Private staff access to Influead campaign operations."
+    />
+    <link rel="icon" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/icon-192.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link
+      rel="preload"
+      href="/assets/inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/style.css" />
+
+    <script type="module" src="/admin.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar"><a href="/">← INFLUEAD</a></div>
+    </header>
+    <main id="main">
+      <section class="wrap block">
+        <h1>Staff dashboard</h1>
+        <form class="panel" id="login" method="post" action="/api/admin">
+          <label
+            >Admin password<input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              maxlength="256"
+              required /></label
+          ><button class="btn">Sign in</button>
+        </form>
+        <div id="dashboard" hidden></div>
+        <div role="status" id="notice"></div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -114,7 +114,7 @@ nav {
   font-size: clamp(13px, 1.04vw, 16px);
   font-weight: 600;
   flex: 1;
-  margin-left: clamp(40px, 9vw, 160px);
+  margin-left: clamp(40px, 7vw, 140px);
 }
 nav a:nth-child(7) {
   margin-left: auto;
@@ -570,9 +570,11 @@ h4 {
   background: var(--sky);
 }
 .founder strong {
-  font-size: clamp(100px, 14vw, 205px);
-  letter-spacing: -0.1em;
+  font-size: clamp(48px, 6vw, 88px);
+  letter-spacing: -0.09em;
+  line-height: 1;
   color: var(--blue);
+  margin-bottom: 24px;
 }
 .faq,
 .legal {
@@ -773,7 +775,7 @@ output strong {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 960px) {
+@media (max-width: 1000px) {
   :root {
     --nav: 68px;
   }
@@ -959,5 +961,240 @@ output strong {
   }
   .lead > div:first-child {
     padding-inline: 10px;
+  }
+}
+
+/* Accessible navigation and narrow layouts */
+.logo {
+  align-items: center;
+  gap: 12px;
+}
+.logo b {
+  letter-spacing: -0.06em;
+}
+nav a {
+  white-space: nowrap;
+}
+nav [aria-current]:after {
+  animation: enter 0.2s ease-out;
+}
+header {
+  min-height: var(--nav);
+}
+.toggle,
+.close {
+  min-width: 44px;
+  min-height: 44px;
+}
+.close {
+  text-align: center;
+}
+.btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  padding-block: 12px;
+}
+.pitch .btn,
+nav .btn {
+  white-space: nowrap;
+}
+.btn svg {
+  flex: none;
+  margin-left: 5px;
+}
+.legal,
+.lead,
+.panel,
+.split > *,
+.grid > *,
+.foot > *,
+#clients,
+#dashboard,
+.actions {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel form {
+  animation: enter 0.22s ease;
+}
+.panel form > small {
+  margin: 12px 0;
+}
+.panel [role="alert"]:empty {
+  margin: 0;
+}
+.interest {
+  color: var(--blue);
+  font-weight: 650;
+}
+[data-consult] {
+  margin-top: 32px;
+  padding: 28px 0 0;
+  border-top: 1px solid #10111430;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+[data-consult] p {
+  margin: 10px 0 0;
+  max-width: 56ch;
+}
+[data-consult] .btn,
+#shortlist .btn {
+  font-size: clamp(14px, 1.2vw, 17px);
+}
+footer [data-consult] .btn {
+  background: var(--ink);
+}
+footer [data-consult] .btn:hover {
+  background: var(--blue);
+}
+.faq a,
+#pricing p a,
+#clients a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.founder img {
+  width: 110px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 24px;
+}
+.founder blockquote,
+#clients blockquote {
+  margin: 20px 0 0;
+  font-size: clamp(16px, 1.36vw, 21px);
+  letter-spacing: -0.03em;
+}
+#clients {
+  margin-bottom: 48px;
+}
+#clients img {
+  max-width: 100%;
+  border-radius: 12px;
+}
+#clients summary img {
+  max-width: 60px;
+  max-height: 60px;
+  object-fit: contain;
+}
+#clients p,
+#clients summary:hover,
+#clients a:hover,
+.dark .label {
+  color: white;
+}
+#clients a {
+  display: block;
+  margin: 18px 0;
+}
+#clients details[open] {
+  padding-bottom: 24px;
+}
+.dark .label {
+  color: var(--lime);
+}
+#login {
+  max-width: 480px;
+  gap: 20px;
+}
+#login label {
+  width: 100%;
+}
+#dashboard button:not(.btn) {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--paper);
+  margin: 8px 4px 8px 0;
+}
+#dashboard button[aria-pressed="true"] {
+  color: white;
+  background: var(--blue);
+}
+#dashboard label {
+  display: block;
+  margin-top: 16px;
+  max-width: 650px;
+}
+#dashboard summary {
+  font-weight: 650;
+}
+#dashboard details {
+  padding: 6px 0;
+}
+#dashboard dl {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 3fr;
+  align-items: baseline;
+  gap: 8px;
+}
+#notice:not(:empty) {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  max-width: 92%;
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+  z-index: 12;
+}
+#shortlist {
+  max-width: 850px;
+}
+#apply input,
+#apply select {
+  min-width: 0;
+}
+@media (min-width: 1001px) and (max-width: 1260px) {
+  header .logo b {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  nav {
+    max-height: calc(100dvh - var(--nav));
+    gap: 6px;
+  }
+  nav a {
+    padding-block: 11px;
+  }
+  nav [aria-current]:after {
+    bottom: 3px;
+  }
+  .toggle {
+    align-content: center;
+  }
+}
+@media (max-width: 480px) {
+  .foot a,
+  .explore,
+  .filters button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .foot > div {
+    gap: 0;
+  }
+  .fields {
+    gap: 18px;
+  }
+  .actions .btn {
+    min-height: 44px;
+  }
+  .founder {
+    padding: 24px;
+  }
+  #dashboard dl {
+    display: block;
   }
 }
