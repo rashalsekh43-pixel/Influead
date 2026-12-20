@@ -162,6 +162,7 @@ async function load() {
   bar.className = "actions";
   for (const [key, label] of Object.entries({
     brand: "Brands",
+    payments: "Payments",
     creator: "Creators",
     directory: "Approved directory",
     contact: "Contact",
@@ -211,6 +212,8 @@ async function load() {
       "summary",
       [
         row.data.name,
+        row.data.package,
+        row.data.amount,
         row.data.brand || row.data.subject,
         row.status ||
           (row.kind === "creator"
@@ -228,6 +231,48 @@ async function load() {
     for (const [key, v] of Object.entries(row.data)) {
       add(list, "dt", key === "preferred" ? "Requested time (IST)" : key);
       add(list, "dd", String(v));
+    }
+    if (kind === "payments" && row.status === "Pending") {
+      const f = add(d, "form");
+      add(
+        f,
+        "p",
+        "Match the payer, order and exact amount against a settled credit in your bank statement. Never rely on a screenshot or payment claim.",
+      );
+      const inputs = {};
+      for (const [key, label, type] of [
+        ["ref", "Bank UPI reference (12 digits)", "text"],
+        ["amount", "Credited amount in rupees", "number"],
+        ["credited", "Bank credit time (IST)", "datetime-local"],
+        [
+          "verified",
+          "I verified this credit in the bank statement",
+          "checkbox",
+        ],
+      ]) {
+        const field = (inputs[key] = add(add(f, "label", label), "input"));
+        field.type = type;
+        field.required = true;
+      }
+      inputs.ref.pattern = "[0-9]{12}";
+      inputs.ref.inputMode = "numeric";
+      add(f, "button", "Confirm bank credit").className = "btn";
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        if (
+          confirm(
+            "Permanently confirm " + row.data.amount + " for " + row.id + "?",
+          )
+        )
+          run(
+            mutate("confirmCredit", row.id, {
+              ref: inputs.ref.value,
+              amount: Number(inputs.amount.value) * 100,
+              credited: Date.parse(inputs.credited.value + "+05:30"),
+              verified: inputs.verified.checked,
+            }),
+          );
+      };
     }
     if (row.kind === "creator" && row.data.publish) {
       button(

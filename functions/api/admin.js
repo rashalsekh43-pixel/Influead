@@ -1,3 +1,4 @@
+import { confirmCredit, paymentRows } from "../../pay-server.js";
 import { allowed, verify, hash, sameOrigin } from "../../server.js";
 import { studyData, statuses } from "../../studies.js";
 const respond = (data, status = 200, cookie) =>
@@ -79,11 +80,15 @@ export async function onRequest(ctx) {
         consultation: "SELECT * FROM consultations ORDER BY created_at DESC,id",
         studies: "SELECT * FROM studies ORDER BY updated DESC,id",
       };
-      if (!Object.hasOwn(queries, kind)) return invalid();
-      const { results } = await db
-        .prepare(queries[kind] + " LIMIT 21 OFFSET ?")
-        .bind(offset)
-        .all();
+      if (kind !== "payments" && !Object.hasOwn(queries, kind))
+        return invalid();
+      const { results } =
+        kind === "payments"
+          ? { results: await paymentRows(env.PAY_DB, offset) }
+          : await db
+              .prepare(queries[kind] + " LIMIT 21 OFFSET ?")
+              .bind(offset)
+              .all();
       const gate = await db.prepare("SELECT * FROM directory_gate").first();
       return respond({
         gate,
@@ -100,6 +105,16 @@ export async function onRequest(ctx) {
         .bind(digest)
         .run();
       return respond({ ok: true }, 200, cookie("", 0));
+    }
+    if (action === "confirmCredit") {
+      if (!(await allowed(ctx, "credit", 20)))
+        return error("Please wait before trying again.", 429);
+      return (await confirmCredit(env.PAY_DB, body))
+        ? respond({ ok: true })
+        : error(
+            "Check the bank reference, date and amount. Previously confirmed credits cannot be reused.",
+            409,
+          );
     }
     let stmt;
     if (action === "visibility" && ["hidden", "auto"].includes(value))

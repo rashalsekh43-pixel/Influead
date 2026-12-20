@@ -1198,3 +1198,55 @@ footer [data-consult] .btn:hover {
     display: block;
   }
 }
+
+.prices article a.buy {
+  border: 0;
+  width: 100%;
+  margin-top: auto;
+  margin-bottom: 14px;
+  text-decoration: none;
+}
+.prices article a.buy:hover {
+  color: white;
+  opacity: 1;
+}
+.prices article:nth-child(2) a.buy {
+  background: var(--lime);
+  color: var(--ink);
+}
+.prices article a.buy + a {
+  margin-top: 0;
+}
+.checkout {
+  max-width: 1160px;
+}
+.checkout h2 {
+  margin: 12px 0 18px;
+}
+.checkout dl {
+  max-width: 100%;
+  margin: 12px 0 24px;
+}
+.checkout .btn {
+  text-decoration: none;
+}
+.check-now {
+  color: var(--blue);
+  min-height: 48px;
+  margin-top: 12px;
+}
+.checkout .update {
+  font-size: 14px;
+  margin: 0;
+}
+@media (max-width: 410px) {
+  .checkout {
+    width: 92%;
+  }
+  .checkout .panel {
+    padding: 18px;
+  }
+  .checkout .btn {
+    font-size: 14px;
+  }
+}

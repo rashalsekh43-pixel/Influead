@@ -1,3 +1,4 @@
+import { purchasable } from "./payments.js";
 import { packages, quoteOnly } from "./config.js";
 const $ = (s) => document.querySelector(s);
 $("#burst").setAttribute(
@@ -158,7 +159,7 @@ projects.forEach(([brand, title, ...copy], i) => {
 $(".prices").innerHTML = packages
   .map(
     ([name, price, items], i) =>
-      `<article><div class="label">0${i + 1} / ${name}</div><h3>${quoteOnly ? "Request a quote" : price ? "<small>Starting from</small>" + price : "Custom pricing"}</h3>${list(items)}<a href="/brands?interest=${name}#apply">Discuss ${name} <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a></article>`,
+      `<article><div class="label">0${i + 1} / ${name}</div><h3>${quoteOnly ? "Request a quote" : price ? "<small>Starting from</small>" + price : "Custom pricing"}</h3>${list(items)}${purchasable(name) ? `<a class="btn buy" aria-label="Buy Now · ${name} ${price}" href="/checkout?plan=${name}">Buy Now →</a>` : ""}<a href="/brands?interest=${name}#apply">Discuss ${name} <svg aria-hidden="true" width="1.15em" height="1.15em" style="vertical-align:middle;margin-left:.3em" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 16L16 4M4 4h12v12"/></svg></a></article>`,
   )
   .join("");
 const questions = [
