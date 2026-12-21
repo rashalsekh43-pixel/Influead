@@ -156,7 +156,9 @@ async function check() {
     <a class="btn" id="upi">Open UPI App ↗</a>
     <button id="copy">Copy UPI ID</button>
     <p>Use Google Pay, PhonePe, Paytm, BHIM or another compatible app. On desktop, copy the ID into your phone’s UPI app and enter ${money(record.amount)}.</p>
-    ${record.qr ? '<details><summary>Show or expand merchant QR</summary><a href="/assets/bharatpe.png" target="_blank" rel="noopener"><img src="/assets/bharatpe.png" alt="Expand original BharatPe QR"></a></details>' : ""}
+    <details id="merchant-qr"><summary>Scan BharatPe QR</summary>
+    <p>Scan with a UPI app and enter <strong>${money(record.amount)}</strong>. Check the recipient before paying. Select the image to open it full size.</p>
+    <a href="/assets/bharatpe.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/bharatpe.jpg" width="1312" height="1840" alt="Open RASHAL SEKH’s BharatPe QR at full size"></a></details>
     <p>If your app restricts this payment, contact your bank or our team. Check any pending debit first.</p>`
         : ""
     }

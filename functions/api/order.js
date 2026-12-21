@@ -61,7 +61,6 @@ export async function onRequest(ctx) {
         amount: row.amount,
         status: status(row),
         reason: row.reason && row.state === "Rejected" ? row.reason : null,
-        qr: env.MERCHANT_QR_READY === "true",
         receipt: status(row) === "Verified" ? receipt(row) : null,
       });
     }

@@ -39,6 +39,32 @@ app = change(
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(b.upi);copy.textContent='UPI ID copied'}catch{prompt('Copy UPI ID',b.upi)}}
  box.append(copy)`,
 );
+// Keep the amount-specific bill QR available and distinguish the static merchant QR.
+app = change(app, "Scan with a UPI app", "Scan to pay the bill amount");
+app = change(
+  app,
+  "box.append(copy)",
+  `box.append(copy)
+ const details=document.createElement('details')
+ const summary=document.createElement('summary')
+ summary.textContent='Original BharatPe QR · enter '+money(b.amount)+' after scanning'
+ const image=document.createElement('img')
+ image.src='https://influead.pages.dev/assets/bharatpe.jpg'
+ image.alt='Open original BharatPe QR full size'
+ image.width=260
+ const full=document.createElement('a')
+ full.href=image.src
+ full.target='_blank'
+ full.rel='noopener noreferrer'
+ full.append(image)
+ details.append(summary,full)
+ box.append(details)`,
+);
+server = change(
+  server,
+  "default-src 'self'; object-src",
+  "default-src 'self'; img-src 'self' https://influead.pages.dev; object-src",
+);
 server = change(
   server,
   "const {UPI, PAYEE, ADMIN_HASH}=env",

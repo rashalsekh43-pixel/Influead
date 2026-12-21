@@ -160,6 +160,7 @@ try {
   const worker = process.env.LOCAL_WORKER
     ? (await import(process.env.LOCAL_WORKER)).default
     : null;
+  let standalone;
   const workerEnv = { DB: PAY_DB, ADMIN_HASH: await hash("local-test") };
   if (worker) {
     const call = async (path, body) =>
@@ -181,6 +182,7 @@ try {
       assert.equal(bill.upi, "BHARATPE2U0E0Z6D2C15481@unitype");
       assert.equal(bill.name, "BharatPe Merchant");
       assert.equal(bill.paid, null);
+      standalone = id;
     }
     assert.equal(
       (await call("confirm/" + ids[0], { ref: "123456789013" })).status,
@@ -239,6 +241,13 @@ try {
   });
   const p = await ctx.newPage();
   p.setDefaultTimeout(6000);
+  if (standalone) {
+    await p.goto(paySite + "/?bill=" + standalone);
+    await p.click("details summary");
+    await p.waitForFunction(
+      () => document.querySelector("details img")?.naturalWidth === 1312,
+    );
+  }
   await p.goto(origin + "/#pricing");
   assert.equal(await p.locator(".buy").count(), 2);
   assert.equal(
@@ -261,11 +270,21 @@ try {
 
   await p.click("form button");
   await p.waitForSelector("#upi");
+  await p.click("#merchant-qr summary");
+  await p.waitForFunction(
+    () => document.querySelector("#merchant-qr img")?.naturalWidth === 1312,
+  );
+  assert.equal(
+    await p.getAttribute("#merchant-qr a", "href"),
+    "/assets/bharatpe.jpg",
+  );
+  assert.match(await p.innerText("#merchant-qr"), /₹2,999/);
   const bill = new URL(p.url()).searchParams.get("order");
   for (const width of [320, 390, 1440]) {
     await p.setViewportSize({ width, height: 820 });
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
   }
+  await p.click("#merchant-qr summary");
   assert.equal(await p.getAttribute("#upi", "href"), intent(299900, bill));
   const claim = { id: bill, ref: "234567890123" };
   assert.equal((await api({ ...claim, ref: value.ref })).status, 409);

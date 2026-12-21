@@ -1257,6 +1257,7 @@ footer [data-consult] .btn:hover {
   box-shadow: 6px 6px var(--ink);
 }
 .checkout details img {
+  height: auto;
   width: 100%;
 }
 .checkout summary,
