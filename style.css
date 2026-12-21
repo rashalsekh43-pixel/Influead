@@ -1250,3 +1250,34 @@ footer [data-consult] .btn:hover {
     font-size: 14px;
   }
 }
+.checkout .panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px var(--ink);
+}
+.checkout details img {
+  height: auto;
+  width: 100%;
+}
+.checkout summary,
+.checkout #copy {
+  cursor: pointer;
+  display: block;
+  padding: 14px;
+  margin: 16px 0;
+  background: var(--lime);
+  border: 2px solid;
+  box-shadow: 3px 3px var(--ink);
+  font-weight: 800;
+  transition: transform 0.16s;
+}
+.checkout summary:active,
+.checkout #copy:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+.checkout input {
+  min-width: 0;
+  max-width: 100%;
+}

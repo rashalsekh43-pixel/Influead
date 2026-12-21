@@ -1,4 +1,4 @@
-import { confirmCredit, paymentRows } from "../../pay-server.js";
+import { review, confirmCredit, paymentRows } from "../../pay-server.js";
 import { allowed, verify, hash, sameOrigin } from "../../server.js";
 import { studyData, statuses } from "../../studies.js";
 const respond = (data, status = 200, cookie) =>
@@ -67,6 +67,23 @@ export async function onRequest(ctx) {
     if (!post) {
       const params = new URL(request.url).searchParams,
         kind = params.get("kind") || "brand";
+      if (params.has("image")) {
+        const item = await env.PAY_DB.prepare(
+          "SELECT image FROM payment_events WHERE seq=? AND image IS NOT NULL",
+        )
+          .bind(params.get("image"))
+          .first();
+        return item
+          ? new Response(new Uint8Array(item.image), {
+              headers: {
+                "Content-Type": "image/jpeg",
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'none'; sandbox",
+              },
+            })
+          : invalid();
+      }
       const offset = Math.max(0, parseInt(params.get("offset")) || 0);
       const queries = {
         brand:
@@ -84,7 +101,7 @@ export async function onRequest(ctx) {
         return invalid();
       const { results } =
         kind === "payments"
-          ? { results: await paymentRows(env.PAY_DB, offset) }
+          ? { results: await paymentRows(env.PAY_DB, offset, params) }
           : await db
               .prepare(queries[kind] + " LIMIT 21 OFFSET ?")
               .bind(offset)
@@ -92,6 +109,12 @@ export async function onRequest(ctx) {
       const gate = await db.prepare("SELECT * FROM directory_gate").first();
       return respond({
         gate,
+        revenue:
+          kind === "payments"
+            ? await env.PAY_DB.prepare(
+                `SELECT coalesce(sum(o.amount),0) FROM package_orders o JOIN bills b ON o.id=b.id AND o.amount=b.amount WHERE b.paid>=o.created AND length(b.ref)=12 AND b.ref NOT GLOB '*[^0-9]*' AND NOT EXISTS(SELECT 1 FROM payment_events WHERE order_id=o.id AND state='Refunded')`,
+              ).first("coalesce(sum(o.amount),0)")
+            : undefined,
         expiresIn: session.expires - now,
         rows: results
           .slice(0, 20)
@@ -106,10 +129,17 @@ export async function onRequest(ctx) {
         .run();
       return respond({ ok: true }, 200, cookie("", 0));
     }
+    const actor = "admin-" + (await hash(digest)).slice(0, 12);
+    if (action === "review") {
+      if (!(await allowed(ctx, "review", 30))) return error("Try later.", 429);
+      return (await review(env.PAY_DB, body, actor))
+        ? respond({ ok: true })
+        : error("Check status and reason.", 409);
+    }
     if (action === "confirmCredit") {
       if (!(await allowed(ctx, "credit", 20)))
         return error("Please wait before trying again.", 429);
-      return (await confirmCredit(env.PAY_DB, body))
+      return (await confirmCredit(env.PAY_DB, body, actor))
         ? respond({ ok: true })
         : error(
             "Check the bank reference, date and amount. Previously confirmed credits cannot be reused.",

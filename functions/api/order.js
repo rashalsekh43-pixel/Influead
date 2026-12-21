@@ -1,6 +1,12 @@
 import { allowed, hash, sameOrigin } from "../../server.js";
 import { plans, purchasable, customer } from "../../payments.js";
-import { create, orderQuery, receipt } from "../../pay-server.js";
+import {
+  submit,
+  status,
+  create,
+  orderQuery,
+  receipt,
+} from "../../pay-server.js";
 const reply = (data, status = 200, headers = {}) =>
   Response.json(data, {
     status,
@@ -53,7 +59,9 @@ export async function onRequest(ctx) {
         id,
         plan: row.plan,
         amount: row.amount,
-        receipt: receipt(row),
+        status: status(row),
+        reason: row.reason && row.state === "Rejected" ? row.reason : null,
+        receipt: status(row) === "Verified" ? receipt(row) : null,
       });
     }
     if (
@@ -62,9 +70,37 @@ export async function onRequest(ctx) {
       url.hostname !== "influead.pages.dev"
     )
       return error("Request declined.", 403);
-    if (Number(request.headers.get("Content-Length")) > 10000)
+    const claim = url.searchParams.has("submit");
+    if (claim && !(await allowed(ctx, "claim", 10)))
+      return error("Try again in ten minutes.", 429);
+    const limit = claim ? 510000 : 10000;
+    if (Number(request.headers.get("Content-Length")) > limit)
       return error("Request too large.", 413);
-    const body = await request.json().catch(() => null);
+    const reader = request.body?.getReader();
+    if (!reader) return error("Missing details.");
+    let raw = "",
+      size = 0;
+    const decoder = new TextDecoder();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) return error("Request too large.", 413);
+      raw += decoder.decode(value, { stream: true });
+    }
+    let body;
+    try {
+      body = JSON.parse(raw + decoder.decode());
+    } catch {
+      return error("Invalid details.");
+    }
+    if (claim)
+      return (await submit(db, owner, body || {}))
+        ? reply({ ok: true })
+        : error(
+            "Check your order, screenshot and 12-digit UTR. Duplicate submissions are blocked. Contact support if already debited.",
+            409,
+          );
     const { plan, amount, token, requestId } = body || {},
       data = customer(body?.customer);
     if (
