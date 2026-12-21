@@ -47,3 +47,15 @@ export function customer(input) {
   result.phone = "+91" + phone.slice(-10);
   return result;
 }
+
+export const merchant = "BHARATPE2U0E0Z6D2C15481@unitype";
+export function intent(amount, id) {
+  return (
+    "upi://pay?pa=" +
+    encodeURIComponent(merchant) +
+    "&pn=BharatPe%20Merchant&am=" +
+    (amount / 100).toFixed(2) +
+    "&cu=INR&tn=" +
+    encodeURIComponent("Influead " + id)
+  );
+}

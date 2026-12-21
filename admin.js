@@ -1,9 +1,11 @@
+import { money } from "./payments.js";
+let filters = "";
 import { statuses, studyFields } from "./studies.js";
 const root = document.querySelector("#dashboard"),
   login = document.querySelector("#login"),
   notice = document.querySelector("#notice");
 let expiryTimer;
-let kind = "brand",
+let kind = location.hash === "#payments" ? "payments" : "brand",
   offset = 0,
   rows = [],
   timer;
@@ -24,7 +26,14 @@ function clear() {
 addEventListener("pagehide", clear);
 async function request(body) {
   const r = await fetch(
-    "/api/admin" + (body ? "" : "?kind=" + kind + "&offset=" + offset),
+    "/api/admin" +
+      (body
+        ? ""
+        : "?kind=" +
+          kind +
+          "&offset=" +
+          offset +
+          (kind === "payments" ? filters : "")),
     {
       cache: "no-store",
       method: body ? "POST" : "GET",
@@ -181,6 +190,27 @@ async function load() {
     clear();
     message("Signed out.");
   });
+  if (kind === "payments") {
+    add(root, "h2", "Verified revenue · " + money(data.revenue));
+    const form = add(root, "form"),
+      params = new URLSearchParams(filters);
+    for (const [key, label, type] of [
+      ["q", "Customer, package, order or UTR", "search"],
+      ["day", "Order date (IST)", "date"],
+    ]) {
+      const input = add(add(form, "label", label), "input");
+      input.name = key;
+      input.type = type;
+      input.value = params.get(key) || "";
+    }
+    add(form, "button", "Filter payments");
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      filters = "&" + new URLSearchParams(new FormData(form));
+      offset = 0;
+      run(load);
+    };
+  }
   if (["directory", "creator"].includes(kind)) {
     const mode = select(
       root,
@@ -232,7 +262,41 @@ async function load() {
       add(list, "dt", key === "preferred" ? "Requested time (IST)" : key);
       add(list, "dd", String(v));
     }
-    if (kind === "payments" && row.status === "Pending") {
+    if (kind === "payments") {
+      for (const seq of row.data.screenshots) {
+        const img = add(d, "img");
+        img.loading = "lazy";
+        img.alt = "Submitted screenshot";
+        img.style.maxWidth = "100%";
+        img.src = "/api/admin?image=" + seq;
+      }
+      const state = {
+        "Pending Verification": "Rejected",
+        "Pending Payment": "Expired",
+        Verified: "Refunded",
+      }[row.status];
+      if (state)
+        button(
+          d,
+          {
+            Rejected: "Reject",
+            Expired: "Expire unpaid order",
+            Refunded: "Record completed refund",
+          }[state],
+          async () => {
+            const reason = prompt(
+              state === "Refunded"
+                ? "Enter bank refund reference after returning funds. This does not transfer money."
+                : "Reason (required, up to 300 characters)",
+            );
+            if (reason) await mutate("review", row.id, { state, reason })();
+          },
+        );
+    }
+    if (
+      kind === "payments" &&
+      ["Pending Payment", "Pending Verification"].includes(row.status)
+    ) {
       const f = add(d, "form");
       add(
         f,
@@ -256,7 +320,7 @@ async function load() {
       }
       inputs.ref.pattern = "[0-9]{12}";
       inputs.ref.inputMode = "numeric";
-      add(f, "button", "Confirm bank credit").className = "btn";
+      add(f, "button", "Approve bank credit").className = "btn";
       f.onsubmit = (e) => {
         e.preventDefault();
         if (
@@ -320,3 +384,18 @@ login.onsubmit = (e) => {
   });
 };
 addEventListener("pageshow", () => run(load));
+
+setInterval(() => {
+  if (
+    kind === "payments" &&
+    !root.hidden &&
+    !document.hidden &&
+    !root.querySelector("details[open],:focus") &&
+    !Array.from(root.querySelectorAll("form input")).some(
+      (i) =>
+        i.matches("input[type=search],input[type=date]") &&
+        i.value !== (new URLSearchParams(filters).get(i.name) || ""),
+    )
+  )
+    run(load);
+}, 30000);

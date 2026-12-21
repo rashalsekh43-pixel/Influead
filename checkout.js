@@ -2,7 +2,8 @@ import {
   plans,
   purchasable,
   customer,
-  paySite,
+  merchant,
+  intent,
   money,
   ist,
 } from "./payments.js";
@@ -110,10 +111,6 @@ async function start() {
         "/checkout?order=" + encodeURIComponent(order),
       );
       form.reset();
-      if (response.fresh) {
-        location.assign(paySite + "/?bill=" + encodeURIComponent(order));
-        return;
-      }
       box.innerHTML = "<p>Checking your order…</p>";
       await check();
     } catch (err) {
@@ -143,16 +140,75 @@ async function check() {
       await success(record);
       return;
     }
-    heading.textContent = "Awaiting bank credit";
-    document.title = "Payment pending | INFLUEAD";
+    heading.textContent = record.status;
+    document.title = record.status + " | INFLUEAD";
     description.textContent =
-      "Return here after paying. Our team checks the bank statement manually. If you already paid, don’t send another payment.";
-    if (!previous) {
-      box.innerHTML = `<small>${record.plan} package</small><h2>${money(record.amount)}</h2><small>Order ID</small><p>${record.id}</p>
- <a class="btn" rel="noreferrer" href="${paySite}/?bill=${record.id}">Open Influead Pay ↗</a>
- <button class="check-now">Refresh payment status</button><p class="update"></p>
- <p>Bookmark this page in this browser. Your invoice is available here after verification. Keep your order ID for support.</p>`;
-      previous = true;
+      "We match every payment against bank records. Already debited? Don’t pay again. Save this page in this browser for your invoice (30-day cookie).";
+    if (previous !== record.status) {
+      const open = record.status === "Pending Payment";
+      box.innerHTML = `<small>● ${record.status} · ${record.plan}</small><h2>${money(record.amount)}</h2>
+    <small>Order ID</small><p>${record.id}</p>
+    <strong>BharatPe Business · RASHAL SEKH</strong>
+    <p>${merchant}</p><p id="reason"></p>
+    ${
+      open
+        ? `<p>Check the recipient and exact amount before authorising. The app may show BharatPe Merchant.</p>
+    <a class="btn" id="upi">Open UPI App ↗</a>
+    <button id="copy">Copy UPI ID</button>
+    <p>Use Google Pay, PhonePe, Paytm, BHIM or another compatible app. On desktop, copy the ID into your phone’s UPI app and enter ${money(record.amount)}.</p>
+    ${record.qr ? '<details><summary>Show or expand merchant QR</summary><a href="/assets/bharatpe.png" target="_blank" rel="noopener"><img src="/assets/bharatpe.png" alt="Expand original BharatPe QR"></a></details>' : ""}
+    <p>If your app restricts this payment, contact your bank or our team. Check any pending debit first.</p>`
+        : ""
+    }
+    ${
+      open || record.status === "Rejected"
+        ? `<details id="claim"><summary>I Have Paid</summary>
+    <form><p>We’ll use the customer details entered at checkout. Enter the bank reference from your UPI transaction.</p>
+    <label>UTR (12 digits)<input required name="ref" inputmode="numeric" pattern="[0-9]{12}" maxlength="12"></label>
+    <label>Optional screenshot · PNG or JPEG, up to 5 MB<input type="file" accept="image/png,image/jpeg"></label>
+    <p role="alert"></p><button class="btn">Submit for Verification</button></form></details>`
+        : ""
+    }
+    <button class="check-now">Refresh payment status</button><p class="update"></p>
+    <a href="/#pricing">← Back</a> ${open ? ' · <a href="/#pricing" id="cancel">Cancel Payment</a>' : ""}`;
+      previous = record.status;
+      $("#reason").textContent = record.reason || "";
+      if (open) {
+        $("#upi").href = intent(record.amount, order);
+        $("#cancel").onclick = () =>
+          confirm(
+            "Leave checkout? This cannot reverse a bank transfer. You can resume this order later.",
+          );
+        $("#copy").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(merchant);
+            $("#copy").textContent = "UPI ID copied ✓";
+          } catch {
+            prompt("Copy this UPI ID", merchant);
+          }
+        };
+      }
+      if ($("#claim"))
+        $("#claim form").onsubmit = async (e) => {
+          e.preventDefault();
+          const form = e.currentTarget,
+            button = form.querySelector("button");
+          button.disabled = true;
+          try {
+            const file = form.querySelector("[type=file]").files[0];
+            await request("?submit=1", {
+              id: order,
+              ref: form.elements.ref.value,
+              image: file ? await screenshot(file) : undefined,
+            });
+            form.reset();
+            form.textContent = "Submitted. Checking review status…";
+            await check();
+          } catch (err) {
+            form.querySelector("p[role]").textContent = err.message;
+            button.disabled = false;
+          }
+        };
       $(".check-now").onclick = check;
     }
     $(".update").textContent =
@@ -190,3 +246,19 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) check();
 });
 start().catch((e) => fail(e.message));
+
+async function screenshot(file) {
+  if (file.size > 5000000 || !["image/jpeg", "image/png"].includes(file.type))
+    throw Error("Choose a JPEG or PNG up to 5 MB.");
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const ratio = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+  canvas.width = bitmap.width * ratio;
+  canvas.height = bitmap.height * ratio;
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const image = canvas.toDataURL("image/jpeg", 0.78).split(",")[1];
+  if (!image || image.length > 500000)
+    throw Error("Crop the screenshot to the payment details and try again.");
+  return image;
+}
